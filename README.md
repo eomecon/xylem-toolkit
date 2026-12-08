@@ -68,6 +68,9 @@ See `catalog.json` for the live list. Current set:
 | ponytail-audit | Repo audit | work |
 | ponytail-debt | Shortcut harvesting | work |
 | mutex-check | Conflict & mutual exclusion detection | work |
+| debug | Systematic debugging — reproduce, isolate, fix, verify | work |
+| test-write | Write tests that actually catch bugs | work |
+| doc-write | Documentation that answers real questions | work |
 
 ## Adding a skill
 

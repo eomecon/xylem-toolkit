@@ -122,6 +122,85 @@
         "consistency"
       ],
       "sha256": "7ce0b76a853d259ac2316701a7b4e3ed7eb49f33246194e09cc9ef1b03f13d5f"
+    },
+    {
+      "name": "debug",
+      "path": "debug/SKILL.md",
+      "description": "Systematic debugging — reproduce, isolate, fix, verify",
+      "triggers": [
+        "debug",
+        "bug",
+        "broken",
+        "not working",
+        "fails",
+        "error",
+        "调试",
+        "报错",
+        "不工作",
+        "为什么"
+      ],
+      "tier": "work",
+      "domain": "coding",
+      "actions": [
+        "analyze",
+        "fix"
+      ],
+      "scope": "task",
+      "tags": [
+        "troubleshooting",
+        "root-cause"
+      ],
+      "sha256": "97adba071876df3c55455a64540156f13300c89be4e2aa5f60483dcd2beb0c95"
+    },
+    {
+      "name": "test-write",
+      "path": "test-write/SKILL.md",
+      "description": "Write tests that actually catch bugs — one behavior per test, real assertions",
+      "triggers": [
+        "test",
+        "write tests",
+        "add tests",
+        "coverage",
+        "测试",
+        "写测试",
+        "覆盖率"
+      ],
+      "tier": "work",
+      "domain": "coding",
+      "actions": [
+        "write"
+      ],
+      "scope": "task",
+      "tags": [
+        "testing",
+        "quality"
+      ],
+      "sha256": "784997791d072978ec5f778c21b36b25394b5de1522f86f0d6f526854011d021"
+    },
+    {
+      "name": "doc-write",
+      "path": "doc-write/SKILL.md",
+      "description": "Write documentation that answers real questions — README, API docs, inline comments",
+      "triggers": [
+        "document",
+        "readme",
+        "api docs",
+        "comment",
+        "文档",
+        "写文档",
+        "注释"
+      ],
+      "tier": "work",
+      "domain": "docs",
+      "actions": [
+        "write"
+      ],
+      "scope": "task",
+      "tags": [
+        "documentation",
+        "clarity"
+      ],
+      "sha256": "b180fdbd008ea0272c684a29299d246b963f591f7e0391273a7ee3188e4824a8"
     }
   ]
 }
