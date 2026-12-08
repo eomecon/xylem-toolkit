@@ -1,6 +1,5 @@
 {
   "version": "1.0.0",
-  "cache_ttl_seconds": 3600,
   "skills": [
     {
       "name": "ponytail",
@@ -18,6 +17,7 @@
       "tier": "work",
       "domain": "coding",
       "actions": ["write", "fix"],
+      "scope": "task",
       "tags": ["minimal"],
       "sha256": "26fb7af3930c55430b2ddd895be22a20b37c816b00bfb0df4c0eefc212bf51b0"
     },
@@ -36,6 +36,7 @@
       "tier": "work",
       "domain": "review",
       "actions": ["analyze"],
+      "scope": "diff",
       "tags": ["security", "performance"],
       "sha256": "79d0f523b435e1679d0163f915755b26b82c1f20633c3d53ba7c1c30325677a9"
     },
@@ -54,6 +55,7 @@
       "tier": "work",
       "domain": "review",
       "actions": ["analyze"],
+      "scope": "repo",
       "tags": ["repo-wide"],
       "sha256": "91e84aa41a8dab1791bf49e2f5639652cc43db9645a27378f57ff9a7ffbd3adf"
     },
@@ -72,6 +74,7 @@
       "tier": "work",
       "domain": "coding",
       "actions": ["search"],
+      "scope": "repo",
       "tags": ["tech-debt"],
       "sha256": "9503b8129c05a7ba1dd85f09a1e8fcfbed68d68c8145806802e1e87802d1d2d1"
     }

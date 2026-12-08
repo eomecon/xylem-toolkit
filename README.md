@@ -41,7 +41,8 @@ All agents on the same machine share one cache directory so a skill is downloade
 
 ```
 ~/.xylem/toolkit/
-├── catalog.json                    # cached catalog + fetched_at timestamp
+├── catalog.json                    # cached catalog
+├── catalog.etag                    # ETag returned with the catalog
 ├── router/SKILL.md
 └── skills/
     └── ponytail-review@<content-hash>.md
@@ -49,7 +50,7 @@ All agents on the same machine share one cache directory so a skill is downloade
 
 Cache rules:
 
-1. Before fetching `catalog.json`, check the local copy; refetch only if older than `cache_ttl` (gateway-advertised, default 1h) or if `--refresh` is passed.
+1. **Catalog: ETag, never TTL.** On startup the agent sends `If-None-Match: <catalog.etag>` to `GET /api/toolkit`. `304 Not Modified` → keep the local catalog; `200 OK` → replace catalog + etag. This avoids the stale-window race where a skill is updated but a TTL-cached catalog still points at the old hash. There is no TTL anywhere in the cache design.
 2. Skill files are stored content-addressed: `<name>@<sha256[:12]>.md`. The hash comes from the catalog entry, so a version bump produces a new filename and old versions simply become garbage.
 3. On cache hit (file exists and hash matches the catalog), zero network calls.
 4. Concurrent agents: download to `<file>.tmp-<pid>` then atomic rename; last writer wins, readers never see a partial file.

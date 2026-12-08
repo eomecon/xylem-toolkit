@@ -6,11 +6,14 @@ Run before committing:
     python3 scripts/validate-catalog.py
 
 Checks (fail = exit 1):
-  - every skill has domain (exactly 1, from controlled vocab) and actions (1-2, controlled vocab)
+  - every skill has domain (exactly 1, from controlled vocab),
+    actions (1-2, controlled vocab), and scope (exactly 1, controlled vocab)
+  - (domain, actions, scope) triples are unique across skills — this is the
+    mechanical coexistence check from GOVERNANCE.md section 2
   - free tags: <=3, lowercase-hyphen, no known synonyms
   - skill files exist and sha256 matches disk
   - every skill has >=3 triggers
-  - duplicate detection: warn when two skills share domain AND any action
+  - no two skills share >50% of their triggers (overlap = boundary problem)
 """
 import hashlib
 import json
@@ -23,6 +26,7 @@ CATALOG = ROOT / "catalog.json"
 
 DOMAINS = {"coding", "review", "docs", "ops", "data", "general"}
 ACTIONS = {"write", "analyze", "fix", "search", "transform"}
+SCOPES = {"task", "file", "diff", "repo"}
 TAG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # known synonym groups: within a group, only the first is allowed
 TAG_SYNONYMS = [
@@ -41,6 +45,14 @@ def err(msg):
 
 def warn(msg):
     warnings.append(msg)
+
+
+def trigger_overlap(a: list, b: list) -> float:
+    """Share of the smaller trigger set that also appears in the other."""
+    sa, sb = set(t.lower() for t in a), set(t.lower() for t in b)
+    if not sa or not sb:
+        return 0.0
+    return len(sa & sb) / min(len(sa), len(sb))
 
 
 def main() -> int:
@@ -63,6 +75,11 @@ def main() -> int:
         actions = s.get("actions", [])
         if not (1 <= len(actions) <= 2) or not set(actions) <= ACTIONS:
             err(f"{name}: actions must be 1-2 of {sorted(ACTIONS)}, got {actions!r}")
+
+        # scope
+        scope = s.get("scope")
+        if scope not in SCOPES:
+            err(f"{name}: scope must be exactly one of {sorted(SCOPES)}, got {scope!r}")
 
         # free tags
         tags = s.get("tags", [])
@@ -88,13 +105,30 @@ def main() -> int:
             if s.get("sha256") != digest:
                 err(f"{name}: sha256 stale, run scripts/update-catalog-hashes.py")
 
-    # duplicate suspicion: same domain + shared action
+    # triple uniqueness: (domain, frozenset(actions), scope) must be unique.
+    # This is the mechanical coexistence check — GOVERNANCE.md section 2.
+    triples = {}
+    for s in skills:
+        triple = (s.get("domain"), frozenset(s.get("actions", [])), s.get("scope"))
+        if triple in triples:
+            err(
+                f"triple conflict: {triples[triple]['name']} and {s['name']} both occupy "
+                f"(domain={triple[0]}, actions={sorted(triple[1])}, scope={triple[2]}). "
+                f"Per GOVERNANCE.md, only one skill per (domain, actions, scope) triple. "
+                f"Merge them or differentiate the scope."
+            )
+        else:
+            triples[triple] = s
+
+    # trigger overlap: >50% shared triggers between any two skills = boundary problem
     for i, a in enumerate(skills):
         for b in skills[i + 1:]:
-            if a.get("domain") == b.get("domain") and set(a.get("actions", [])) & set(b.get("actions", [])):
-                warn(f"{a['name']} vs {b['name']}: same domain ({a['domain']}) and shared action "
-                     f"({set(a['actions']) & set(b['actions'])}) — verify this is not a duplicate "
-                     f"(see GOVERNANCE.md section 2)")
+            overlap = trigger_overlap(a.get("triggers", []), b.get("triggers", []))
+            if overlap > 0.5:
+                warn(
+                    f"{a['name']} vs {b['name']}: {overlap:.0%} trigger overlap "
+                    f"— clarify the boundary in both descriptions"
+                )
 
     for w in warnings:
         print(f"WARN: {w}")
