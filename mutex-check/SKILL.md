@@ -1,6 +1,6 @@
 ---
 name: mutex-check
-description: Mutual exclusion, conflict detection, and change impact analysis — forces enumeration before editing
+description: Reminds you to check for conflicts and completeness before finalizing specs, rules, or multi-place code changes
 tier: work
 domain: review
 actions: [analyze]
@@ -10,7 +10,7 @@ tags: [governance, consistency]
 
 # Mutex Check
 
-The problem is not that you can't think of the edge case — it's that you forget to look for it. This skill forces enumeration before you write or edit anything.
+A reminder, not an audit. When you're about to write rules, change config, or modify something that appears in several places, this skill nudges you to pause and check before you commit.
 
 **Trigger when:**
 - Writing a PRD, spec, governance doc, or style guide
@@ -21,167 +21,94 @@ The problem is not that you can't think of the edge case — it's that you forge
 
 ---
 
-# Part A — Rule conflict check
+# Part A — Rule conflict reminder
 
-For specs, rules, and designs. Before finalizing, verify no two rules can be true at the same time while producing contradictory outcomes.
+Before you write that rule down, pause and ask:
 
-## Step 1 — Enumerate (MANDATORY)
+**"Can any two of these rules be true at the same time and disagree?"**
 
-List every rule, option, branch, or state. Write them down. If you can't list them, you don't understand the space yet.
+You don't need a formal table. You just need to notice that rule A says "default is 8080" and rule B says "default is auto-assigned" — and ask which one actually wins.
 
-**Anti-forgetting**: If you catch yourself thinking "this is simple, I don't need to enumerate" — that's the exact moment you must enumerate. The conflict is always in the pair you skip.
+## Quick scan
 
-## Step 2 — Pairwise conflict scan
+Mentally list the rules you're about to write. For each pair, one question:
 
-For every pair (A, B), ask:
+> Can both be true? Do they contradict? Which wins?
 
-| Question | If yes |
-|----------|--------|
-| Can A and B both be true at the same time? | Continue to next question |
-| Do they produce contradictory outcomes? | **CONFLICT** — must resolve |
-| Which one wins? Is that written down? | If not written, **unresolved** |
+If the answer is "hmm, not sure" — that's the conflict. Write it down, decide who wins, then continue.
 
-## Step 3 — Coverage check
+## Coverage
 
-For every possible input/state, is there exactly one rule that handles it?
+For the inputs you care about, is there exactly one rule? Watch for:
+- A state no rule covers (gap)
+- A state two rules cover (overlap)
+- A state two rules cover and disagree on (conflict)
 
-- **Gap**: no rule covers it → undefined behavior
-- **Overlap**: two rules cover it → ambiguity, needs priority order
-- **Conflict**: two rules cover it and disagree → bug
+## Boundary
 
-## Step 4 — Boundary check
-
-Rules that reference each other (exceptions, overrides, fallbacks) must form a DAG. Cycles = deadlock or undefined precedence.
-
-## Output format (MANDATORY — fill every cell)
-
-```
-# Mutex Check: <subject>
-
-## Rules enumerated
-1. <rule A>
-2. <rule B>
-3. <rule C>
-
-## Conflicts found
-| Rule A | Rule B | Conflict | Resolution |
-|--------|--------|----------|------------|
-| A1 | B2 | Both true when X, outcomes differ | A wins, written in section Y |
-
-## Gaps found
-| State | No rule covers | Fix |
-|-------|---------------|-----|
-| Z | Yes | Add rule C4 |
-
-## Verdict
-- [ ] No conflicts, no gaps — proceed
-- [ ] Conflicts found, all resolved with explicit priority
-- [ ] Conflicts found, unresolved — do not proceed
-```
-
-**Rules:**
-- Never skip enumeration. The conflict is always in the pair you didn't check.
-- "I'll handle it in code" is not a resolution. The spec must say which wins.
-- Every exception to a rule is a new rule — it must also pass the pairwise check.
-- If you find yourself writing "it depends" without specifying what it depends on, that's an unresolved conflict.
+If rules reference each other (A overrides B, B falls back to C), trace the chain. Does it ever loop back? A cycle = deadlock.
 
 ---
 
-# Part B — Change impact analysis
+# Part B — Change impact reminder
 
-For code and content changes. When changing something that appears in more than one place, find ALL occurrences BEFORE editing — not after.
+Before you edit that symbol, pause and ask:
 
-**The failure mode**: You change A and B. C still uses the old behavior. Someone uses C tomorrow and reports a bug. You forgot C existed.
+**"Where else does this appear, and did I account for all of them?"**
 
-## Step 1 — Find all occurrences (MANDATORY)
+## The moment to pause
 
-Search for every place the thing appears. Use the right tool:
+You're about to rename `timeout` to `timeout_seconds`. You already know about `config.go` and `handler.go`. This is the moment to stop and ask: where else?
 
-| What changed | How to find all occurrences |
-|-------------|----------------------------|
-| Function/method name | `grep -rn "funcName" .` or `rg "funcName"` |
-| Config key | `grep -rn "key_name" .` + check config schema, docs, env vars |
-| String literal | `grep -rn "\"literal\"" .` + check templates, tests, comments |
-| API endpoint | `grep -rn "endpoint" .` + check client code, docs, tests |
-| Behavior/pattern | Read the code, trace callers, check tests |
+## Quick search
 
-**Anti-forgetting**: If grep returns N hits, ask "Could there be an (N+1)th that doesn't match this pattern?" Check:
-- Aliased imports (`import { x as y }`)
-- String concatenation (`"prefix" + name`)
-- Generated code (check generator templates)
-- Different casing (`FuncName` vs `funcName` vs `FUNC_NAME`)
-- Comments and documentation (stale docs are bugs)
+```
+grep -rn "timeout" .
+```
+
+Look at what comes back. Then ask: "Is there anywhere this could appear that grep wouldn't catch?"
+
+- Aliased imports (`import { timeout as t }`)
+- String concatenation (`"time" + "out"`)
+- Generated code (check the template, not the output)
+- Different casing (`Timeout`, `TIMEOUT`)
+- Comments and documentation
 - Error messages and log strings
 - URLs and external references
 
-## Step 2 — Classify each occurrence
+## The completeness question
 
-| Type | Action |
-|------|--------|
-| Definition site | The change itself |
-| Call site / usage | Must update to match |
-| Test / fixture | Must update or delete |
-| Documentation / comment | Must update or delete |
-| Config / schema / example | Must update |
-| Generated code | Regenerate, don't hand-edit |
+Before you mark it done, ask:
 
-## Step 3 — Verify completeness (MANDATORY checklist)
+**"If someone uses this tomorrow, will they hit the old behavior?"**
 
-Before marking done, you MUST check every box:
+If the answer is "maybe," you missed a spot. Find it now.
 
-- [ ] Every grep hit is accounted for (changed or explicitly skipped with reason)
-- [ ] Every caller compiles/passes (run the build, run the tests)
-- [ ] Documentation and comments are updated
-- [ ] No orphan references (old name in logs, error messages, URLs)
-- [ ] The "used later" test: if someone uses feature C tomorrow, will they hit the old behavior? If yes, you missed a spot.
+## Quick verification
 
-## Output format (MANDATORY — fill every cell)
-
-```
-# Change Impact: <what changed>
-
-## Occurrences found
-| Location | Type | Action | Status |
-|----------|------|--------|--------|
-| src/api.go:42 | Definition | Changed | ✓ |
-| src/handler.go:17 | Call site | Changed | ✓ |
-| src/handler_test.go:89 | Test | Changed | ✓ |
-| docs/api.md:23 | Documentation | Changed | ✓ |
-| examples/config.yaml:5 | Config example | Changed | ✓ |
-
-## Verification
+- [ ] Every grep hit accounted for (changed or explicitly skipped)
 - [ ] Build passes
 - [ ] Tests pass
-- [ ] Docs updated
-- [ ] No orphan references
-- [ ] "Used later" test passes
-
-## Risk
-<what breaks if someone missed one>
-```
-
-**Rules:**
-- Never skip enumeration. The bug is always in the place you didn't check.
-- "I'll grep for it later" is not a plan. Do it before editing.
-- Every test that references the old name is a failing test after the change.
-- Comments and docs are code too — stale docs cause real bugs.
-- If you find yourself saying "that one probably doesn't matter," it matters.
+- [ ] Docs and comments updated
 
 ---
 
 ## Examples
 
 Input: "Review this admission criteria doc"
-→ Part A: every criterion vs every other criterion for overlap/contradiction
+→ Part A reminder: pause, list the criteria, ask if any two can conflict
 
 Input: "I'm adding a new config field `timeout`"
-→ Part A: timeout vs retry_count vs max_duration — can timeout > max_duration? What wins?
+→ Part A reminder: timeout vs retry_count vs max_duration — can timeout > max_duration?
 
-Input: "Rename `timeout` to `timeout_seconds` in the config"
-→ Part B: find config struct, loader, validation, docs, examples, env vars, error messages, tests, defaults
+Input: "Rename `timeout` to `timeout_seconds`"
+→ Part B reminder: grep first, ask "could there be one more place?", then edit
 
 Input: "Change the default port from 8080 to 10178"
-→ Part B: find constant definition, config parsing, help text, README, examples, tests, error messages, Docker files, scripts
+→ Part B reminder: where else does 8080 appear? docs? examples? tests? Docker?
 
-Input: "Update the API response format to include `meta`"
-→ Part B: find server response builder, client parser, type definitions, tests, docs, examples, changelog
+---
+
+## The only rule
+
+**Pause before you commit.** Not after. Not "later." The pause is the skill.
