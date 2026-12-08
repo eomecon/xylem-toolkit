@@ -2,6 +2,8 @@
 
 Agent toolkit for xylem-gateway: skills and MCP servers, maintained independently, loaded on demand.
 
+Contribution rules, admission criteria, and the tag vocabulary live in [GOVERNANCE.md](GOVERNANCE.md). Read it before proposing a skill.
+
 ## Structure
 
 ```
@@ -67,10 +69,12 @@ See `catalog.json` for the live list. Current set:
 
 ## Adding a skill
 
-1. Create a directory with the skill name
-2. Write `SKILL.md` with frontmatter (name, description) and body
-3. Add one entry to `catalog.json` (name, path, description, triggers, tier) — no router changes needed
-4. Submit a PR
+1. Read [GOVERNANCE.md](GOVERNANCE.md) — check your skill against the admission criteria and the duplicate rules first.
+2. Create a directory with the skill name
+3. Write `SKILL.md` with frontmatter (name, description) and body
+4. Add one entry to `catalog.json` (name, path, description, triggers, tier, domain, actions, tags) — no router changes needed
+5. Run `python3 scripts/validate-catalog.py` — it enforces the governance rules
+6. Submit a PR
 
 ## Version
 
