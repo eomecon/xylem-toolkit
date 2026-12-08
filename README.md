@@ -67,6 +67,7 @@ See `catalog.json` for the live list. Current set:
 | ponytail-review | PR/diff review | work |
 | ponytail-audit | Repo audit | work |
 | ponytail-debt | Shortcut harvesting | work |
+| mutex-check | Conflict & mutual exclusion detection | work |
 
 ## Adding a skill
 

@@ -16,9 +16,14 @@
       ],
       "tier": "work",
       "domain": "coding",
-      "actions": ["write", "fix"],
+      "actions": [
+        "write",
+        "fix"
+      ],
       "scope": "task",
-      "tags": ["minimal"],
+      "tags": [
+        "minimal"
+      ],
       "sha256": "26fb7af3930c55430b2ddd895be22a20b37c816b00bfb0df4c0eefc212bf51b0"
     },
     {
@@ -35,9 +40,14 @@
       ],
       "tier": "work",
       "domain": "review",
-      "actions": ["analyze"],
+      "actions": [
+        "analyze"
+      ],
       "scope": "diff",
-      "tags": ["security", "performance"],
+      "tags": [
+        "security",
+        "performance"
+      ],
       "sha256": "79d0f523b435e1679d0163f915755b26b82c1f20633c3d53ba7c1c30325677a9"
     },
     {
@@ -54,9 +64,13 @@
       ],
       "tier": "work",
       "domain": "review",
-      "actions": ["analyze"],
+      "actions": [
+        "analyze"
+      ],
       "scope": "repo",
-      "tags": ["repo-wide"],
+      "tags": [
+        "repo-wide"
+      ],
       "sha256": "91e84aa41a8dab1791bf49e2f5639652cc43db9645a27378f57ff9a7ffbd3adf"
     },
     {
@@ -73,10 +87,41 @@
       ],
       "tier": "work",
       "domain": "coding",
-      "actions": ["search"],
+      "actions": [
+        "search"
+      ],
       "scope": "repo",
-      "tags": ["tech-debt"],
+      "tags": [
+        "tech-debt"
+      ],
       "sha256": "9503b8129c05a7ba1dd85f09a1e8fcfbed68d68c8145806802e1e87802d1d2d1"
+    },
+    {
+      "name": "mutex-check",
+      "path": "mutex-check/SKILL.md",
+      "description": "Mutual exclusion and conflict detection for specs, rules, code, and designs",
+      "triggers": [
+        "mutex",
+        "conflict",
+        "互斥",
+        "冲突",
+        "规则检查",
+        "方案校验",
+        "spec review",
+        "rule check",
+        "edge case"
+      ],
+      "tier": "work",
+      "domain": "review",
+      "actions": [
+        "analyze"
+      ],
+      "scope": "task",
+      "tags": [
+        "governance",
+        "consistency"
+      ],
+      "sha256": "ca94397ed9ac5d8b4b69dfe1c91695a95e2d93bbc479a116b6df508ac4e454c7"
     }
   ]
 }
