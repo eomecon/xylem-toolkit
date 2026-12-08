@@ -1,0 +1,67 @@
+{
+  "version": "1.0.0",
+  "cache_ttl_seconds": 3600,
+  "skills": [
+    {
+      "name": "ponytail",
+      "path": "ponytail/SKILL.md",
+      "description": "Lazy senior dev mode: smallest complete change, no over-engineering",
+      "triggers": [
+        "write code",
+        "fix bug",
+        "refactor",
+        "implement",
+        "写代码",
+        "改代码",
+        "实现"
+      ],
+      "tier": "work",
+      "sha256": "26fb7af3930c55430b2ddd895be22a20b37c816b00bfb0df4c0eefc212bf51b0"
+    },
+    {
+      "name": "ponytail-review",
+      "path": "ponytail/review/SKILL.md",
+      "description": "Review a PR, diff, or code changes: bugs, security, load, missing tests",
+      "triggers": [
+        "review",
+        "pr",
+        "diff",
+        "check my code",
+        "看看这段代码",
+        "审查"
+      ],
+      "tier": "work",
+      "sha256": "79d0f523b435e1679d0163f915755b26b82c1f20633c3d53ba7c1c30325677a9"
+    },
+    {
+      "name": "ponytail-audit",
+      "path": "ponytail/audit/SKILL.md",
+      "description": "Audit the whole repo, findings ranked most important first",
+      "triggers": [
+        "audit",
+        "whole repo",
+        "code quality",
+        "整个仓库",
+        "代码质量",
+        "评估"
+      ],
+      "tier": "work",
+      "sha256": "91e84aa41a8dab1791bf49e2f5639652cc43db9645a27378f57ff9a7ffbd3adf"
+    },
+    {
+      "name": "ponytail-debt",
+      "path": "ponytail/debt/SKILL.md",
+      "description": "Harvest shortcut: comments into a debt ledger",
+      "triggers": [
+        "debt",
+        "shortcut",
+        "later",
+        "deferred",
+        "技术债",
+        "延期"
+      ],
+      "tier": "work",
+      "sha256": "9503b8129c05a7ba1dd85f09a1e8fcfbed68d68c8145806802e1e87802d1d2d1"
+    }
+  ]
+}
