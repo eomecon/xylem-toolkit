@@ -1,66 +1,91 @@
----
-name: debug
-description: Systematic debugging — reproduce, isolate, fix, verify
-tier: work
-domain: coding
-actions: [analyze, fix]
-scope: task
-tags: [troubleshooting, root-cause]
----
+--- xylem-skill v1 ---
+{
+  "name": "debug",
+  "version": "1.0.0",
+  "summary": "Systematic debugging — reproduce, isolate, fix, verify",
+  "triggers": [
+    "debug",
+    "bug",
+    "broken",
+    "not working",
+    "fails",
+    "error",
+    "调试",
+    "报错",
+    "不工作",
+    "为什么"
+  ],
+  "tier": "work",
+  "domain": "coding",
+  "actions": [
+    "analyze",
+    "fix"
+  ],
+  "scope": "task",
+  "tags": [
+    "troubleshooting",
+    "root-cause"
+  ]
+}
+--- body ---
 
 # Debug
 
 A reminder to debug systematically, not randomly. The goal is to find the root cause, not to make the symptom go away.
 
-## When to use
+:::section id=when-to-use title="When to use"
 
 - Something is broken and you don't know why
 - A test fails intermittently
 - Production behaves differently from local
 - You keep "fixing" the same bug
+:::
 
-## The reminder
+:::section id=the-reminder title="The reminder"
 
 Before you start changing code, pause and ask:
 
 **"Do I understand why this is broken, or am I just trying things?"**
 
 If you're just trying things, stop. Random changes create new bugs and hide the original one.
+:::
 
-## Systematic steps
-
-### 1. Reproduce reliably
+:::section id=systematic-steps--1-reproduce-reliably title="1. Reproduce reliably"
 
 Can you make it fail on demand? If not, you don't understand it yet.
 
 - Write down the exact steps
 - Note what's different when it works vs when it fails
 - If it's intermittent, find the trigger (timing, load, specific input)
+:::
 
-### 2. Isolate the failure
+:::section id=systematic-steps--2-isolate-the-failure title="2. Isolate the failure"
 
 Narrow it down to the smallest possible case:
 
 - Binary search: comment out half the code, see if it still fails
 - Minimal reproduction: delete everything not needed to trigger the bug
 - If it's a regression: `git bisect` to find the commit that broke it
+:::
 
-### 3. Form a hypothesis
+:::section id=systematic-steps--3-form-a-hypothesis title="3. Form a hypothesis"
 
 Before you look at the fix, write down:
 
 > "I think the bug is in `<location>` because `<reason>`."
 
 If you can't form a hypothesis, you haven't isolated enough. Go back to step 2.
+:::
 
-### 4. Test the hypothesis
+:::section id=systematic-steps--4-test-the-hypothesis title="4. Test the hypothesis"
 
 Change ONE thing. See if it fixes the reproduction case.
 
 - If it fixes: you found the root cause
 - If it doesn't: your hypothesis was wrong. Form a new one.
+:::
 
-### 5. Verify the fix
+:::section id=systematic-steps--5-verify-the-fix title="5. Verify the fix"
 
 The fix must:
 - Pass the original reproduction case
@@ -68,15 +93,17 @@ The fix must:
 - Actually address the root cause, not just the symptom
 
 Ask: **"If I revert this fix, does the bug come back?"** If not, you didn't fix the root cause.
+:::
 
-## Common pitfalls
+:::section id=common-pitfalls title="Common pitfalls"
 
 - **Fixing the symptom**: The null check stops the crash, but why was it null?
 - **Adding logging everywhere**: Log strategically at boundaries, not randomly
 - **Changing multiple things at once**: You'll never know which change fixed it
 - **Assuming it's not your code**: It usually is. Check your recent changes first.
+:::
 
-## Output format
+:::section id=output-format title="Output format"
 
 ```
 # Debug: <what's broken>
@@ -98,8 +125,9 @@ I think the bug is in <location> because <reason>.
 - [ ] Full test suite passes
 - [ ] Reverting the fix brings back the bug
 ```
+:::
 
-## Examples
+:::section id=examples title="Examples"
 
 Input: "The API returns 500 sometimes"
 → Reminder: Can you reproduce it? What's different when it works?
@@ -109,3 +137,4 @@ Input: "This test passes locally but fails in CI"
 
 Input: "I fixed it by adding a null check"
 → Reminder: Why was it null? Is that the root cause or the symptom?
+:::

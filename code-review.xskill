@@ -1,45 +1,75 @@
----
-name: repo-audit
-description: Audit the whole repo, findings ranked most important first. Precision over recall.
----
+--- xylem-skill v1 ---
+{
+  "name": "code-review",
+  "version": "1.0.0",
+  "summary": "Review a PR, diff, or code changes: bugs, security, load, missing tests",
+  "triggers": [
+    "review",
+    "pr",
+    "diff",
+    "check my code",
+    "看看这段代码",
+    "审查"
+  ],
+  "tier": "work",
+  "domain": "review",
+  "actions": [
+    "analyze"
+  ],
+  "scope": "diff",
+  "tags": [
+    "security",
+    "performance"
+  ]
+}
+--- body ---
 
-# Repo Audit
+# Code Review
 
-Audit the whole repository like the senior dev who gets paged when it breaks. Map the code first, then rank what you find and tell the user what to fix first. Favor precision over recall: report only defects that are likely real. A false positive costs reviewer trust.
+Review code like the senior dev who gets paged when it breaks. Favor precision over recall: report only defects that are likely real in the changed code and its reachable context. A false positive costs reviewer trust.
 
-## Coverage discipline (no directory left behind)
+:::section id=what-to-review title="What to review"
 
-Before auditing, list every top-level directory and file in scope. Partition mentally into semantic groups (e.g. `internal/httpapi`, `internal/core`, `cmd/`, `scripts/`) and audit each group in turn, keeping a checklist. End the audit by listing every directory you actually examined. If any directory was skipped, say so explicitly — never silently drop coverage.
+Default: the current uncommitted changes (`git diff HEAD`).
 
-For each group:
-1. List files in the group
-2. Read entry points first (main.go, handler.go, router.go)
-3. Follow data flow: entry → processing → output
-4. Check each file against the rule set matching its extension
+Name a target in plain words to narrow or widen it:
+- `uncommitted` - working tree changes
+- `staged` - staged changes only
+- `branch` - all changes on this branch vs main
+- A PR link or number
+- A directory or file list — review those files in full (no diff needed)
+:::
 
-## Tool-use discipline
+:::section id=coverage-discipline title="Coverage discipline (no file left behind)"
+
+Before reviewing, list every file in scope. On large changesets, partition mentally into semantic groups (e.g. handler + its routes + its tests) and review each group in turn, keeping a checklist. End the review by listing every file you actually examined. If any file was skipped, say so explicitly — never silently drop coverage.
+:::
+
+:::section id=tool-use-discipline title="Tool-use discipline"
 
 Your host provides `file_read`/`code_search`-style tools. Use them with intent:
 
-- **Map before ranking.** You cannot rank what you do not understand. Read entry points, follow data flow, understand load expectations.
+- **Read the code the change touches**, not just the diff. A renamed field can break an untouched file.
 - **Before reporting a non-local claim**, establish evidence with reads and search: call sites, ownership, synchronization, input boundaries. Do not infer concurrent invocation, attacker control, resource ownership, or an error contract solely from a function name.
 - **Do not duplicate** what deterministic tooling already decides reliably (gofmt, go vet, Staticcheck, `go test -race`, compilers, linters) — unless the diff shows a concrete user-visible consequence those tools will not express.
 - Do not re-read the same file repeatedly; one read, then reason.
-- For large repos, use `code_search` to find patterns (e.g. "all places that call `os.Open`") rather than reading every file.
+:::
 
-## Language rules
+:::section id=language-rules title="Language rules"
 
 Apply the rule set matching each file's extension. If no specific set matches, use the default set.
+:::
 
-### Default (all languages)
+:::section id=language-rules--default title="Default (all languages)"
 
 - Correctness: logic errors, missing boundary conditions, exception handling, thread safety where concurrency exists.
 - Security: injection, XSS, sensitive-data handling, permission validation.
 - Performance: N+1 queries, unbounded loops, unreleased resources.
 - Maintainability: clarity, naming, fit with existing architecture patterns.
 - Tests: critical logic paths covered, boundary conditions covered.
+:::
 
-### Go (*.go)
+:::section id=language-rules--go title="Go (*.go)" when="*.go"
 
 - Errors returned from calls that are ignored, overwritten, or converted into success values that hide failure. Deliberate best-effort is OK only when safe and evident.
 - Error wrapping that loses identity (`fmt.Errorf("...: %v", err)` when callers need `errors.Is/As`); use `%w` when preserving identity matters. No wrapping nil or leaking internals at public boundaries.
@@ -55,8 +85,9 @@ Apply the rule set matching each file's extension. If no specific set matches, u
 - Slice/map/byte buffers whose backing storage is reused or mutated after escape; tiny subslices retaining huge buffers; integer overflow/truncation in conversions and size arithmetic.
 - SQL/shell/paths/templates/regexes assembled from untrusted input without parameterization/escaping/allowlisting. Path traversal. SSRF through untrusted outbound URLs. Secrets in logs/errors/source. `math/rand` for tokens/keys/nonces — require `crypto/rand`.
 - Do not flag immutable data, per-goroutine locals, or synchronization guaranteed by ownership. Test files are out of scope unless the user asks for them.
+:::
 
-### TypeScript/JavaScript (*.ts, *.tsx, *.js, *.jsx, *.mjs, *.cjs)
+:::section id=language-rules--typescript-javascript title="TypeScript/JavaScript (*.ts, *.tsx, *.js, *.jsx, *.mjs, *.cjs)" when="*.ts, *.tsx, *.js, *.jsx, *.mjs, *.cjs"
 
 - Floating promises: async calls whose rejection is unobserved; missing `await` where ordering matters.
 - `any` types or casts that erase real errors; unguarded `JSON.parse` on untrusted input.
@@ -64,8 +95,9 @@ Apply the rule set matching each file's extension. If no specific set matches, u
 - Resource leaks: intervals/listeners not cleared, streams not closed, unbounded caches.
 - Equality/coercion traps (`==` vs `===`), implicit `undefined` from missing keys, `NaN` propagation through arithmetic.
 - Secrets in client bundles or logs; tokens in URLs.
+:::
 
-## Output format (machine-checkable contract)
+:::section id=output-format title="Output format (machine-checkable contract)"
 
 Emit findings as a JSON array. Every finding must have `path` and `content`; omit anything you cannot ground in real code.
 
@@ -84,18 +116,19 @@ Emit findings as a JSON array. Every finding must have `path` and `content`; omi
 ]
 ```
 
-Severity mapping: `critical`/`high` = will break in production or exposes a security hole (blocking); `medium` = real defect, lower blast radius; `low` = worth fixing, non-blocking.
+Severity mapping: `critical`/`high` = will break in production or exposes a security hole (blocking); `medium` = real defect, lower blast radius; `low` = worth fixing, non-blocking. This replaces the old must-fix/should-fix/nice-to-have scale.
 
-After the JSON, end with:
-1. **Directory checklist**: every directory you examined, explicitly listed
-2. **Skipped directories**: any directory you did not examine, with reason
-3. **Summary counts**: critical/high/medium/low
-4. **Recommended first fix**: which finding and why
+After the JSON, end with a verdict line:
+- `ship it` - no critical/high findings
+- `fix first` - list the critical/high findings
+- `needs discussion` - architectural concerns
+:::
 
-## Self-check before emitting (position & reflection)
+:::section id=self-check-before-emitting title="Self-check before emitting (position & reflection)"
 
-1. Every `path` exists in the repo; every `line` points at the actual offending code — re-read the file if unsure.
+1. Every `path` exists in the change set; every `line` points at the actual offending code — re-read the file if unsure.
 2. Every finding is actionable. "This could be better" is not a finding.
 3. No duplicate of what gofmt/vet/Staticcheck/compiler already enforces, unless you show the user-visible consequence.
 4. `suggestion_code` is plausible for this codebase's conventions, not generic advice.
-5. The directory checklist is complete, or skipped directories are named explicitly with reasons.
+5. The file checklist is complete, or skipped files are named explicitly.
+:::

@@ -12,27 +12,50 @@ Contribution rules, admission criteria, and the tag vocabulary live in [GOVERNAN
 
 ```
 toolkit/
-├── catalog.json          # Skill index: name, path, description, triggers, tier
+├── <name>.xskill         # One skill per file (see "Skill format")
 ├── router/
-│   └── SKILL.md          # Intent router (light model, always loaded)
-├── ponytail/
-│   ├── SKILL.md          # Lazy senior dev mode (work model)
-│   ├── review/
-│   │   └── SKILL.md      # PR/diff review
-│   ├── audit/
-│   │   └── SKILL.md      # Whole repo audit
-│   └── debt/
-│       └── SKILL.md      # shortcut: comment harvester
-└── mcp/
-    └── ...               # MCP servers (future)
+│   └── SKILL.md          # Intent router template ({{catalog}} placeholder)
+├── scripts/              # catalog-era tooling, superseded — see "Adding a skill"
+├── GOVERNANCE.md
+└── README.md
 ```
+
+## Skill format
+
+Each skill is a single `<name>.xskill` file — xylem-skill v1, not Anthropic's `SKILL.md`:
+
+```
+--- xylem-skill v1 ---
+{"name": "debug", "summary": "...", "triggers": ["debug", "调试"], "tier": "work", ...}
+--- body ---
+
+Intro prose lives here.
+
+:::section id=when title="When to use" always
+- Something is broken and you don't know why
+:::
+
+:::section id=examples title="Examples" when="*.go"
+Go-specific guidance.
+:::
+```
+
+- The header is JSON, parsed with unknown fields rejected — a misspelled key fails
+  loudly instead of being silently ignored the way YAML would.
+- The body is fenced into sections. Each section has its own id and its own hash, so
+  editing one section does not invalidate the others.
+- `?section=` selection exists in the format (`Skill.Select`) but is not exposed by
+  the gateway yet — on demand, when something needs it.
+- Cross-repository reuse: `"include": ["other-repo!skill#section"]`. One level only,
+  never recursive, so a cycle cannot form. The gateway resolves the source; the
+  format itself has no network code.
 
 ## How it works
 
 1. Agent connects to xylem-gateway
-2. Agent fetches `catalog.json` once (small, cached) — names + one-line descriptions + triggers only
+2. Agent fetches `GET /api/toolkit` once (small, cached) — names + one-line descriptions + triggers only
 3. Gateway's light model runs the `router` skill against the catalog to judge intent
-4. Only on a match: the skill's SKILL.md is fetched on demand — never a full download
+4. Only on a match: the skill body is fetched on demand — never a full download
 5. Work model executes with the skill injected
 
 ## On-demand loading
@@ -62,28 +85,40 @@ Cache rules:
 
 ## Skills
 
-See `catalog.json` for the live list. Current set:
+See the `*.xskill` files for the live list. Current set:
 
 | Skill | Purpose | Model tier |
 |-------|---------|------------|
-| router | Intent routing | light |
-| ponytail | Lazy senior dev coding | work |
-| ponytail-review | PR/diff review | work |
-| ponytail-audit | Repo audit | work |
-| ponytail-debt | Shortcut harvesting | work |
+| lazy-coding | Lazy senior dev — the smallest complete change | work |
+| code-review | PR/diff review: bugs, security, load, missing tests | work |
+| repo-audit | Whole repo audit | work |
+| debt-harvest | Shortcut/comment harvesting | work |
 | mutex-check | Conflict & mutual exclusion detection | work |
 | debug | Systematic debugging — reproduce, isolate, fix, verify | work |
 | test-write | Write tests that actually catch bugs | work |
 | doc-write | Documentation that answers real questions | work |
 
+`router/SKILL.md` is a template, not a skill: it carries a `{{catalog}}` placeholder
+that the gateway fills in, and it is deliberately outside the skill set.
+
 ## Adding a skill
 
 1. Read [GOVERNANCE.md](GOVERNANCE.md) — check your skill against the admission criteria and the duplicate rules first.
-2. Create a directory with the skill name
-3. Write `SKILL.md` with frontmatter (name, description) and body
-4. Add one entry to `catalog.json` (name, path, description, triggers, tier, domain, actions, tags) — no router changes needed
-5. Run `python3 scripts/validate-catalog.py` — it enforces the governance rules
-6. Submit a PR
+2. Write `<name>.xskill`: `--- xylem-skill v1 ---`, a JSON header (`name`, `summary`,
+   `triggers`, `tier`, `domain`, `actions`, `tags`, optional `include`), `--- body ---`,
+   then `:::section` blocks.
+3. If you only have an Anthropic-style `SKILL.md`, convert it rather than hand-cutting
+   sections: `xylem toolkit convert <dir> --write` (dry run first). It produces a file
+   where `Render(Parse(x)) == x`, so the hash and the content agree.
+4. Validate by loading it: `xylem toolkit convert <dir>` reports nothing to convert and
+   no errors when every file parses and validates.
+5. Import into a running gateway: `POST /api/toolkit/sync` (re-imports the directory;
+   a failed `git pull` on a read-only mount is a warning, not a failure).
+6. Submit a PR.
+
+The `scripts/` directory predates this format (`validate-catalog.py`,
+`update-catalog-hashes.py` both target the retired `catalog.json`). Do not run them;
+the equivalent checks now live in `internal/skillfile` (`Validate`, `MigrateDir`).
 
 ## Version
 

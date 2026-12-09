@@ -1,13 +1,37 @@
----
-name: debt-harvest
-description: Harvest shortcut comments into a ledger, so "later" doesn't become "never"
----
+--- xylem-skill v1 ---
+{
+  "name": "debt-harvest",
+  "version": "1.0.0",
+  "summary": "Harvest shortcut comments into a ledger, so 'later' doesn't become 'never'",
+  "triggers": [
+    "debt",
+    "shortcut",
+    "later",
+    "deferred",
+    "技术债",
+    "延期",
+    "todo",
+    "fixme",
+    "以后再说",
+    "先放着"
+  ],
+  "tier": "work",
+  "domain": "coding",
+  "actions": [
+    "search"
+  ],
+  "scope": "repo",
+  "tags": [
+    "tech-debt"
+  ]
+}
+--- body ---
 
 # Debt Harvest
 
 Find all `shortcut:` comments in the codebase and collect them into a ledger. Each shortcut is a known limitation someone deferred. This skill makes sure "later" doesn't become "never".
 
-## What to find
+:::section id=what-to-find title="What to find"
 
 Search for comments in this form:
 
@@ -25,8 +49,9 @@ Also search for TODO comments that indicate deferred work:
 - `FIXME: ...`
 - `以后再说`
 - `先放着`
+:::
 
-## How to search
+:::section id=how-to-search title="How to search"
 
 Use `git grep` to find all occurrences:
 
@@ -35,8 +60,9 @@ git grep -n "shortcut:" -- "*.go" "*.js" "*.ts" "*.py" "*.rs"
 git grep -n "TODO" -- "*.go" "*.js" "*.ts" "*.py" "*.rs"
 git grep -n "以后再说\|先放着" -- "*.go" "*.js" "*.ts" "*.py" "*.rs"
 ```
+:::
 
-## Output format
+:::section id=output-format title="Output format"
 
 ```
 # Debt Ledger: <repo name>
@@ -65,10 +91,12 @@ git grep -n "以后再说\|先放着" -- "*.go" "*.js" "*.ts" "*.py" "*.rs"
 
 <which shortcuts to address first, based on age and risk>
 ```
+:::
 
-## Rules
+:::section id=rules title="Rules"
 
 - Only collect comments that match the `shortcut:` format or TODO/FIXME markers.
 - Skip false positives (documentation about the shortcut system itself).
 - Include the file path and line number for each item.
 - Calculate age from git blame if possible.
+:::
