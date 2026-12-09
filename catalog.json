@@ -71,7 +71,7 @@
       "tags": [
         "repo-wide"
       ],
-      "sha256": "fc28dc6e8a837693cf3eb606e787dc2ad0dceca652a307c0b86a0db01645651a"
+      "sha256": "0fa98f98a01ede5e373c1ff12fa35432adff6bbc58e657b545ce808a9b63f992"
     },
     {
       "name": "debt-harvest",
@@ -125,7 +125,7 @@
         "governance",
         "consistency"
       ],
-      "sha256": "7ce0b76a853d259ac2316701a7b4e3ed7eb49f33246194e09cc9ef1b03f13d5f"
+      "sha256": "17f1d61cca9b50508dc9900b2f58c3efb35318b0b45cd94848740be7dcb177c2"
     },
     {
       "name": "debug",
