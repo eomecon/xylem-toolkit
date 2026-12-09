@@ -2,8 +2,8 @@
   "version": "1.0.0",
   "skills": [
     {
-      "name": "ponytail",
-      "path": "ponytail/SKILL.md",
+      "name": "lazy-coding",
+      "path": "lazy-coding/SKILL.md",
       "description": "Lazy senior dev mode: smallest complete change, no over-engineering",
       "triggers": [
         "write code",
@@ -24,11 +24,11 @@
       "tags": [
         "minimal"
       ],
-      "sha256": "26fb7af3930c55430b2ddd895be22a20b37c816b00bfb0df4c0eefc212bf51b0"
+      "sha256": "460c543482d1af00bc9f58660f3b21432b3c3ed3781c17035ade9460ad65ccb9"
     },
     {
-      "name": "ponytail-review",
-      "path": "ponytail/review/SKILL.md",
+      "name": "code-review",
+      "path": "code-review/SKILL.md",
       "description": "Review a PR, diff, or code changes: bugs, security, load, missing tests",
       "triggers": [
         "review",
@@ -48,11 +48,11 @@
         "security",
         "performance"
       ],
-      "sha256": "79d0f523b435e1679d0163f915755b26b82c1f20633c3d53ba7c1c30325677a9"
+      "sha256": "54452615d911ec416ad7d20cba3bbce710d3636268cfc1dbf6f672de8cc045db"
     },
     {
-      "name": "ponytail-audit",
-      "path": "ponytail/audit/SKILL.md",
+      "name": "repo-audit",
+      "path": "repo-audit/SKILL.md",
       "description": "Audit the whole repo, findings ranked most important first",
       "triggers": [
         "audit",
@@ -71,19 +71,23 @@
       "tags": [
         "repo-wide"
       ],
-      "sha256": "91e84aa41a8dab1791bf49e2f5639652cc43db9645a27378f57ff9a7ffbd3adf"
+      "sha256": "fc28dc6e8a837693cf3eb606e787dc2ad0dceca652a307c0b86a0db01645651a"
     },
     {
-      "name": "ponytail-debt",
-      "path": "ponytail/debt/SKILL.md",
-      "description": "Harvest shortcut: comments into a debt ledger",
+      "name": "debt-harvest",
+      "path": "debt-harvest/SKILL.md",
+      "description": "Harvest shortcut comments into a ledger, so 'later' doesn't become 'never'",
       "triggers": [
         "debt",
         "shortcut",
         "later",
         "deferred",
         "技术债",
-        "延期"
+        "延期",
+        "todo",
+        "fixme",
+        "以后再说",
+        "先放着"
       ],
       "tier": "work",
       "domain": "coding",
@@ -94,7 +98,7 @@
       "tags": [
         "tech-debt"
       ],
-      "sha256": "9503b8129c05a7ba1dd85f09a1e8fcfbed68d68c8145806802e1e87802d1d2d1"
+      "sha256": "b275562e49821884cdc60ffc60d16733a8df2edbc447cc3eeb7048c010b02667"
     },
     {
       "name": "mutex-check",

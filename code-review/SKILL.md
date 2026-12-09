@@ -1,9 +1,9 @@
 ---
-name: ponytail-review
-description: Review the current diff like the senior dev who gets paged when it breaks
+name: code-review
+description: Review a PR, diff, or code changes: bugs, security, load, missing tests
 ---
 
-# Ponytail Review
+# Code Review
 
 Review the current diff like the senior dev who gets paged when it breaks: bugs, security, real load, risky code without a test, slow paths, and what to cut. Each finding says what the code does, what goes wrong, how to fix it, and what happens if you don't.
 
@@ -48,4 +48,3 @@ End with a verdict:
 
 - Every finding must be actionable. "This could be better" is not a finding.
 - Severity must be justified. "must-fix" means it will break in production.
-- If the diff is clean, say so. Don't invent problems.

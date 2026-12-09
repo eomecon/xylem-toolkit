@@ -2,6 +2,10 @@
 
 Agent toolkit for xylem-gateway: skills and MCP servers, maintained independently, loaded on demand.
 
+## Inspiration
+
+This toolkit draws inspiration from the [ponytail](https://github.com/anthropics/ponytail) project by Anthropic, which pioneered the concept of lightweight, composable agent skills. We've adapted and extended these ideas for our gateway architecture.
+
 Contribution rules, admission criteria, and the tag vocabulary live in [GOVERNANCE.md](GOVERNANCE.md). Read it before proposing a skill.
 
 ## Structure

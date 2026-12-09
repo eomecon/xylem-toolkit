@@ -1,9 +1,9 @@
 ---
-name: ponytail-audit
-description: Audit the whole repo, most important first
+name: repo-audit
+description: Audit the whole repo, findings ranked most important first
 ---
 
-# Ponytail Audit
+# Repo Audit
 
 Audit the whole repository like the senior dev who gets paged when it breaks. Map the code first, then rank what you find and tell the user what to fix first.
 
@@ -29,25 +29,24 @@ Audit the whole repository like the senior dev who gets paged when it breaks. Ma
 ## Map
 <one paragraph: what this project does, entry points, data flow>
 
-## Findings
+## Findings (ranked)
 
-1. [must-fix] <title>
-   What: <what the code does>
-   Problem: <what goes wrong>
-   Fix: <how to fix it>
-   Skip: <what breaks if you don't>
+### 1. <title>
+[ severity: critical | high | medium | low ]
+<what, where, why it matters, how to fix>
 
-2. [must-fix] ...
+### 2. ...
 
-3. [should-fix] ...
-
-## Verdict
-Fix #1 first. <one sentence why>
+## Summary
+- Critical: N
+- High: N
+- Medium: N
+- Low: N
+- Recommended first fix: <which one and why>
 ```
 
 ## Rules
 
-- Map first, then audit. Don't skip the map.
-- Rank by impact, not by file order.
-- Every finding must be actionable.
-- If the repo is clean, say so. Don't invent problems.
+- Map before ranking. You cannot rank what you do not understand.
+- Every finding must point to a file and line.
+- "Could be better" is not a finding.
